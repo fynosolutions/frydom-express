@@ -5,10 +5,11 @@ const offers: {id: PageKind; title: string; headline: string; description: strin
 ---
 <section class="poster-list wrap" aria-labelledby="offers-title">
   <h1 id="offers-title">{t(lang,'Offers','新品与优惠')}</h1>
-  {offers.map(offer => (
+  {offers.map((offer, i) => (
     <a class="offer-poster" href={url(lang,offer.id)}>
+      {/* First poster is the phone LCP; the others sit below it on phones. */}
       <img src={`/assets/posters/${offer.id}-1.webp`} width={offer.id==='staff-offer'?1855:1701}
-        height="2400" alt={offer.title+" poster"} decoding="async"/>
+        height="2400" alt={offer.title+" poster"} decoding="async" fetchpriority={i===0?'high':undefined} loading={i===0?undefined:'lazy'}/>
       <span class="offer-card-copy"><strong>{offer.title}</strong><em>{offer.headline}</em><span>{offer.description}</span><span class="offer-card-link">{t(lang,'See details','查看详情')} →</span></span>
     </a>
   ))}

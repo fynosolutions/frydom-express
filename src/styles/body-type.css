@@ -1,5 +1,5 @@
 @font-face{font-family:'Frydom Display Wide';src:url('/assets/fonts/frydom-wide/FrydomDisplayWide.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Frydom Han Wide';src:url('/assets/fonts/frydom-wide/FrydomHanWide.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+/* Frydom Han Wide @font-face rules (full file + site subset) are generated into cjk-subset.css. */
 /* Existing local reading faces; display lettering keeps its own role. */
 @font-face{font-family:'DM Sans';src:url('/assets/fonts/font-3.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'DM Sans';src:url('/assets/fonts/font-4.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}

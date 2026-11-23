@@ -80,6 +80,13 @@ for(const {lang,kind,path:route}of data.routes){
 check('unique page titles and descriptions',()=>{const titles=[...cache.values()].map(q=>q('title').text());assert.equal(new Set(titles).size,data.routes.length);const descriptions=[...cache.values()].map(q=>q('meta[name=description]').attr('content'));assert.equal(new Set(descriptions).size,data.routes.length);});
 const sitemap=await readFile('dist/sitemap.xml','utf8');
 check('sitemap lists only canonical routes',()=>{const q=load(sitemap,{xml:true});const listed=data.routes.filter(r=>!['partner','privacy','terms'].includes(r.kind)&&r.path!=='/');assert.equal(q('url').length,listed.length);for(const route of listed)assert(q('loc').map((i,e)=>q(e).text()).get().includes(origin+route.path));assert(!sitemap.includes('#'));assert(!sitemap.includes('localhost'));assert(!sitemap.includes('lastmod'));});
+const subsetCss=await readFile('src/styles/cjk-subset.css','utf8');
+check('Chinese font subsets cover every Chinese character on the pages (else run scripts/subset-cjk-fonts.py)',()=>{
+  const subsetLines=subsetCss.split('\n').filter(line=>line.includes('.subset.woff2')||line.includes('no glyph')).join('\n');
+  const covered=new Set();for(const [,a,b] of subsetLines.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/g))for(let c=parseInt(a,16);c<=parseInt(b||a,16);c++)covered.add(c);
+  const missing=new Set();for(const q of cache.values())for(const ch of q('body').text())if(ch.codePointAt(0)>=0x2E80&&!covered.has(ch.codePointAt(0)))missing.add(ch);
+  assert.equal([...missing].join(''),'');
+});
 check('robots and homepage aliases',()=>{assert(data.routes.some(r=>r.path==='/en/'));assert(data.routes.some(r=>r.path==='/'));});
 await mkdir('docs/qa',{recursive:true});
 function readable(q,node){if(node.type==='text')return node.data;if(['script','style','nav','footer'].includes(node.tagName))return'';const block=['h1','h2','h3','h4','p','li','section','article','dt','dd','address','div','br','summary'].includes(node.tagName);return(block?'\n':' ')+(node.children||[]).map(n=>readable(q,n)).join('')+(block?'\n':' ');}

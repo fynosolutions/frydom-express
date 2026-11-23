@@ -6,7 +6,7 @@ const offers: {id: PageKind; title: string; headline: string}[] = locale(lang).o
 const rank: Record<string, number> = {'leg-quarter':0,'chicken-bucket':1,'staff-offer':2};
 const ordered = [...offers].sort((a,b)=>(rank[a.id]??9)-(rank[b.id]??9));
 ---
-<dialog class="chicken-popup" aria-label={t(lang,'New items and offers','新品与优惠')}>
+<dialog class="chicken-popup" closedby="any" aria-label={t(lang,'New items and offers','新品与优惠')}>
   <button class="popup-close" type="button" autofocus aria-label={t(lang,'Close popup','关闭弹窗')}>×</button>
   <div class="popup-stage">
     {ordered.map((offer, i) => (
@@ -36,7 +36,8 @@ const ordered = [...offers].sort((a,b)=>(rank[a.id]??9)-(rank[b.id]??9));
     background: #392318;
     overflow: hidden;
   }
-  .chicken-popup::backdrop { background: rgb(28 16 10 / 76%); }
+  .chicken-popup::backdrop { background: rgb(28 16 10 / 76%); overflow: hidden; overscroll-behavior: contain; }
+  .chicken-popup:modal { overscroll-behavior: contain; }
   @media (prefers-reduced-motion: no-preference) {
     .chicken-popup[open] {
       transform-origin: center;
@@ -138,7 +139,8 @@ const ordered = [...offers].sort((a,b)=>(rank[a.id]??9)-(rank[b.id]??9));
     popup.querySelector('[data-next]')!.addEventListener('click', () => showSlide(index + 1));
     const close = () => popup.close();
     popup.querySelector('button')!.addEventListener('click', close);
-    popup.addEventListener('click', event => { if (event.target === popup) close(); });
+    /* closedby="any" handles backdrop taps; Safari has no closedby yet. */
+    if (!('closedBy' in HTMLDialogElement.prototype)) popup.addEventListener('click', event => { if (event.target === popup) close(); });
     popup.addEventListener('close', () => {
       clearTimeout(slideTimer);
     });

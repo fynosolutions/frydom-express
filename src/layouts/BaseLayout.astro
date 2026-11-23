@@ -20,6 +20,7 @@ import '../styles/menu-crav.css';
 import '../styles/home-type-scale.css';
 import '../styles/white-type-outline.css';
 import '../styles/body-type.css';
+import '../styles/cjk-subset.css';
 import '../styles/home-refinements.css';
 import '../styles/wave-motion.css';
 import '../styles/footer.css';
@@ -48,9 +49,10 @@ const shareImage=locale(lang).offers?.find((offer:any)=>offer.id===kind)?.image|
     <link rel="icon" href={asset('/favicon-32.png').src} type="image/png"/>
     <link rel="apple-touch-icon" href={asset('/apple-touch-icon.png').src}/>
     <link rel="stylesheet" href="/assets/fonts/fonts.css"/>
-    {kind==='home'&&<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/crav/MouseMemoirs-latin.woff2" crossorigin/>}
-    {kind==='home'&&<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/crav/Modak-latin.woff2" crossorigin/>}
-    {kind==='home'&&<link rel="preload" as="image" href={hero.src}/>}
+    {/* Above-the-fold faces: header wordmark (Modak), English headings/nav (Mouse Memoirs), Chinese headings (Smiley Sans subset). */}
+    {(lang==='en'||kind==='home')&&<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/crav/MouseMemoirs-latin.woff2" crossorigin/>}
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/crav/Modak-latin.woff2" crossorigin/>
+    {lang==='zh'&&<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/smiley-sans/SmileySans-Oblique.subset.woff2" crossorigin/>}
     <meta property="og:type" content="website"/>
     <meta property="og:site_name" content="Frydom Express"/>
     <meta property="og:title" content={meta.title}/>

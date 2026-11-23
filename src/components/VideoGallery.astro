@@ -15,13 +15,13 @@ const clips=[
   <header class="gallery-heading"><div><span class="gallery-eyebrow">FRYDOM / BROOKLYN</span><h2 id="gallery-title">Gallery</h2><p>{t(lang,'Clips from guests on Instagram. Little moments, big appetites.','来自客人 Instagram 的片段。记录小日常，装下好胃口。')}</p></div><p class="gallery-note">{t(lang,'Good food.','好吃的，')}<br/>{t(lang,'Good company.','一起分享。')}<span aria-hidden="true">♡</span></p></header>
   <div class="gallery-board" tabindex="0" aria-label={t(lang,'Six videos. Scroll to explore.','六段视频，滑动浏览。')}>
    {clips.map(([id,en,zh],index)=><figure class="video-print" style={'--tilt:'+[-3,2,-2,3,2,-3][index]+'deg'}>
-    <div class="gallery-film"><video controls autoplay muted loop playsinline preload="auto" poster={'/assets/gallery/'+id+(id==='DUoxIoIjdYY'?'-fried':'')+'.webp'} aria-label={t(lang,en,zh)} width="720" height="1280"><source src={'/assets/gallery/'+id+'.mp4'+(id==='DUoxIoIjdYY'?'#t=6':'')} type="video/mp4"/></video></div>
+    <div class="gallery-film"><video controls muted loop playsinline preload="none" loading="lazy" poster={'/assets/gallery/'+id+(id==='DUoxIoIjdYY'?'-fried':'')+'.webp'} aria-label={t(lang,en,zh)} width="720" height="1280"><source src={'/assets/gallery/'+id+'.mp4'+(id==='DUoxIoIjdYY'?'#t=6':'')} type="video/mp4"/></video></div>
     <figcaption><h3>{t(lang,en,zh)}</h3><div class="clip-actions"><a href={'https://www.instagram.com/reel/'+id+'/'} target="_blank" rel="noopener noreferrer" aria-label={t(lang,'View original Instagram video: '+en,'查看 Instagram 原视频：'+zh)}>Instagram ↗</a><button type="button" data-gallery-expand hidden aria-label={t(lang,'Enlarge video: '+en,'放大视频：'+zh)}>⤢</button></div></figcaption>
    </figure>)}
    <aside class="gallery-endnote"><span aria-hidden="true">✳</span><p>{t(lang,'Wish you','好胃口，')}<br/>{t(lang,'were here!','等你来！')}</p><small>781 61st St<br/>Sunset Park, Brooklyn</small></aside>
   </div>
  </div>
- <dialog class="gallery-dialog" aria-label={t(lang,'Gallery video player','画廊视频播放器')}><button class="gallery-close" type="button" aria-label={t(lang,'Close video','关闭视频')}>×</button><video controls muted loop playsinline preload="none"></video></dialog>
+ <dialog class="gallery-dialog" closedby="any" aria-label={t(lang,'Gallery video player','画廊视频播放器')}><button class="gallery-close" type="button" aria-label={t(lang,'Close video','关闭视频')}>×</button><video controls muted loop playsinline preload="none"></video></dialog>
 </section>
 <script>
  const gallery=document.querySelector<HTMLElement>('.video-gallery');
@@ -32,8 +32,29 @@ const clips=[
   for(const video of videos){
    video.muted=true;video.volume=0;
    video.addEventListener('volumechange',()=>{if(!video.muted)video.muted=true;if(video.volume!==0)video.volume=0;});
-   if(video!==player)video.play().catch(()=>{});
   }
+  /* Clips start when they come into view and pause when they leave, so the page does not download
+     every video up front. Reduced motion: no autoplay; the native controls still play on demand. */
+  const clips=videos.filter(video=>video!==player);
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const userPaused=new WeakSet<HTMLVideoElement>();
+  const inView=new WeakSet<HTMLVideoElement>();
+  for(const clip of clips)clip.addEventListener('pause',()=>{if(inView.has(clip)&&!document.hidden)userPaused.add(clip);});
+  const sync=(clip:HTMLVideoElement)=>{
+   if(inView.has(clip)&&!motion.matches&&!userPaused.has(clip))clip.play().catch(()=>{});
+   else if(!inView.has(clip))clip.pause();
+  };
+  if('IntersectionObserver' in window){
+   const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+     const clip=entry.target as HTMLVideoElement;
+     if(entry.isIntersecting)inView.add(clip);else{inView.delete(clip);userPaused.delete(clip);}
+     sync(clip);
+    }
+   },{threshold:.25});
+   clips.forEach(clip=>observer.observe(clip));
+  }else if(!motion.matches)clips.forEach(clip=>clip.play().catch(()=>{}));
+  motion.addEventListener('change',()=>clips.forEach(clip=>motion.matches?clip.pause():sync(clip)));
   for(const button of gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-expand]')){
    button.hidden=false;
    button.addEventListener('click',()=>{
@@ -44,7 +65,12 @@ const clips=[
    });
   }
   dialog.querySelector('button')!.addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+  /* Safari has no closedby yet: close on a backdrop tap, but not on the dialog's own padding. */
+  if(!('closedBy' in HTMLDialogElement.prototype))dialog.addEventListener('click',event=>{
+   if(event.target!==dialog)return;
+   const box=dialog.getBoundingClientRect();
+   if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();
+  });
   dialog.addEventListener('close',()=>{player.pause();player.removeAttribute('src');player.load();});
   window.addEventListener('pagehide',()=>videos.forEach(video=>video.pause()));
  }
@@ -75,7 +101,8 @@ const clips=[
  .gallery-endnote small{font:500 14px/1.6 var(--sans)}
  :global(.page-home #main) .gallery-hint{font:500 14px/1.5 var(--sans);text-align:center;margin-top:25px}
  .gallery-dialog{border:0;padding:45px 12px 12px;background:#fffdf5;max-width:min(520px,94vw);max-height:92dvh}
- .gallery-dialog::backdrop{background:#23130de6}
+ .gallery-dialog::backdrop{background:#23130de6;overflow:hidden;overscroll-behavior:contain}
+ .gallery-dialog:modal{overscroll-behavior:contain}
  .gallery-dialog video{display:block;max-height:78dvh;max-width:100%;margin:auto}
  .gallery-close{position:absolute;right:5px;top:0;width:44px;height:44px;border:0;background:none;color:#a72e1d;font-size:32px;cursor:pointer}
  @media(max-width:1100px) and (min-width:701px){.gallery-board{grid-template-columns:repeat(3,minmax(0,1fr))}}

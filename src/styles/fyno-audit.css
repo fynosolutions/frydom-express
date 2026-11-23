@@ -174,9 +174,12 @@
 @media (min-width: 701px) {
   .page-home.page-home .poster-wordmark { font-size: min(26vw, 380px) !important; }
   .page-home.page-home .poster-stage { height: calc(min(26vw, 380px) * .92) !important; }
+  /* Reserve the hop headroom up front (Home.astro measures the exact value later), so the hero does not jump down after fonts load. */
+  .page-home .poster-stage { margin-top: calc(min(26vw, 380px) * .41); }
 }
 @media (max-width: 700px) {
   .page-home.page-home .poster-stage { height: calc(30vw * .9 + 46px) !important; }
+  .page-home .poster-stage { margin-top: 18vw; }
   .page-home.page-home .poster-stage .sticker-crispy { top: 40% !important; left: 2% !important; }
   .page-home.page-home .poster-stage .sticker-juicy { top: 52% !important; right: 2% !important; }
   .page-home.page-home .poster-stage .poster-caption { bottom: -18px !important; }
