@@ -8,6 +8,8 @@ export const locale = (lang: Language) => data.locales[lang];
 export const url = (lang: Language, kind: PageKind) => locale(lang).routes[kind];
 export const navigation: PageKind[] = ['home','menu','offers','locations'];
 export const primaryNavigation: PageKind[] = ['menu','offers','locations'];
+// 团餐询价收件人（2026-12-08：门店没有自己的邮箱，info@frydomexpress.com 是国内总部；先由 Fyno 收、转给门店）
+export const groupQuoteEmail = 'jaye.mao@fynosolutions.com';
 export const orderPlatforms = [
   {name:'Order direct (pickup)',href:'https://pos.chowbus.com/online-ordering/store/Frydom-Express-Brooklyn/23427'},
   {name:'Uber Eats',href:'https://www.ubereats.com/store/frydom-express-fried-chicken-%E9%A3%9E%E4%B9%90%E7%82%B8%E9%B8%A1-781-61st-street/OLdZQvsVXzWCMBpsf9uctg'},
