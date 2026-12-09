@@ -1,5 +1,6 @@
 ---
 import OfferCards from './OfferCards.astro';
+import GroupQuote from './GroupQuote.astro';
 import {locale,t,type Language,type PageKind} from '../lib/site';
 const {lang,kind}=Astro.props as {lang:Language,kind:PageKind};
 const offer=locale(lang).offers.find((o:any)=>o.id===kind);
@@ -29,6 +30,7 @@ const posterWidth=kind==='staff-offer'?1855:1701;
     </section>
     <svg class="offer-wave-bottom" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C240 -30 360 120 620 65S1020 0 1190 45S1360 80 1440 30V100H0Z" fill="currentColor"/></svg>
   </div>
+  {kind==='staff-offer'&&<GroupQuote lang={lang}/>}
   <div class="offer-poster-link wrap"><a class="text-link" href="#original-posters">{t(lang,'View original poster','查看原版海报')} ↓</a></div>
 </section>
 <section class="campaign-posters" id="original-posters" aria-label={t(lang,'Original promotion posters','活动原版海报')}>

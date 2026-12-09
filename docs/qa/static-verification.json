@@ -1,9 +1,9 @@
 {
-  "executedAt": "2026-11-15T07:08:39.216Z",
+  "executedAt": "2026-12-09T04:02:27.804Z",
   "method": "Production HTML parsed with Cheerio, without executing JavaScript. Not a search indexing or live CRM test.",
   "routes": 20,
-  "checks": 125,
-  "passed": 125,
+  "checks": 126,
+  "passed": 126,
   "failures": [],
   "details": [
     {
@@ -500,6 +500,10 @@
     },
     {
       "name": "sitemap lists only canonical routes",
+      "status": "passed"
+    },
+    {
+      "name": "Chinese font subsets cover every Chinese character on the pages (else run scripts/subset-cjk-fonts.py)",
       "status": "passed"
     },
     {

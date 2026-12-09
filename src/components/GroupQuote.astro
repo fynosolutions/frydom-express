@@ -1,0 +1,54 @@
+---
+import Arrow from './Arrow.astro';
+import {groupQuoteEmail,locale,t,type Language} from '../lib/site';
+const {lang}=Astro.props as {lang:Language};
+const store=locale(lang).locations[0];
+const subject=t(lang,'Group order quote request','团餐询价');
+---
+<section class="group-quote wrap" id="group-quote" aria-labelledby="group-quote-title">
+  <div class="group-quote-intro">
+    <span class="eyebrow">{t(lang,'TEAMS · OFFICES · PARTIES','公司 · 团队 · 聚会')}</span>
+    <h2 id="group-quote-title">{t(lang,'Get a group order quote','团餐询价')}</h2>
+    <p>{t(lang,'Tell us the date, how many people and your budget. We will call or text you back with a menu and price.','告诉我们日期、人数和预算，我们会打电话或发短信给你，报菜单和价格。')}</p>
+    <p class="group-quote-call">{t(lang,'In a hurry? Call','着急的话直接打电话')} <a href={store.phoneHref}>{store.phone}</a></p>
+  </div>
+  <form class="group-quote-form" id="group-quote-form" action={`mailto:${groupQuoteEmail}?subject=${encodeURIComponent(subject)}`} method="post" enctype="text/plain" data-email={groupQuoteEmail} data-subject={subject} data-lang={lang}>
+    <div class="gq-row">
+      <label>{t(lang,'Your name','姓名')} *<input name="name" autocomplete="name" required/></label>
+      <label>{t(lang,'Phone','电话')} *<input name="phone" type="tel" autocomplete="tel" required/></label>
+    </div>
+    <div class="gq-row">
+      <label>{t(lang,'Date','日期')} *<input name="date" type="date" required/></label>
+      <label>{t(lang,'How many people','人数')} *<input name="people" type="number" min="1" inputmode="numeric" required/></label>
+    </div>
+    <div class="gq-row">
+      <label>{t(lang,'Pickup or delivery','自取还是送餐')}<select name="service"><option>{t(lang,'Pickup','自取')}</option><option>{t(lang,'Delivery','送餐')}</option><option>{t(lang,'Not sure yet','还没定')}</option></select></label>
+      <label>{t(lang,'Budget (optional)','预算（选填）')}<input name="budget" placeholder={t(lang,'e.g. $150','例如 $150')}/></label>
+    </div>
+    <label>{t(lang,'Anything else (optional)','其他要求（选填）')}<textarea name="notes" rows="3" placeholder={t(lang,'Time, address, favorite items…','时间、地址、想吃的…')}></textarea></label>
+    <button class="button button-dark" type="submit" data-cta="group-quote-submit">{t(lang,'Send quote request','发送询价')} <Arrow diagonal/></button>
+    <p class="gq-note">{t(lang,'This opens your email app with the details filled in. Just press send.','点了会打开你的邮件 App，内容已经填好，按发送就行。')}</p>
+  </form>
+</section>
+<script is:inline>
+(()=>{const f=document.getElementById('group-quote-form');if(!f)return;
+f.addEventListener('submit',e=>{if(!f.reportValidity()){e.preventDefault();return;}e.preventDefault();
+const zh=f.dataset.lang==='zh',L=zh?{name:'姓名',phone:'电话',date:'日期',people:'人数',service:'自取/送餐',budget:'预算',notes:'其他'}:{name:'Name',phone:'Phone',date:'Date',people:'People',service:'Pickup/delivery',budget:'Budget',notes:'Notes'};
+const body=[...new FormData(f)].filter(([,v])=>String(v).trim()).map(([k,v])=>`${L[k]||k}: ${v}`).join('\n');
+const subj=`${f.dataset.subject} · ${f.elements.people.value} · ${f.elements.date.value}`;
+if(window.gtag)gtag('event','group_quote_submit',{people:Number(f.elements.people.value)||0,transport_type:'beacon'});
+location.href=`mailto:${f.dataset.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;});})();
+</script>
+<style>
+.group-quote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px 48px;align-items:start;padding-block:56px}
+.group-quote h2{margin:.2em 0 .4em}
+.group-quote-intro p{font-size:17px;line-height:1.55;margin:0 0 12px}
+.group-quote-call a{font-weight:700;white-space:nowrap}
+.group-quote-form{display:grid;gap:14px}
+.gq-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.group-quote-form label{display:grid;gap:6px;font-size:14px;font-weight:700}
+.group-quote-form input,.group-quote-form select,.group-quote-form textarea{font:inherit;font-size:16px;font-weight:400;padding:11px 12px;border:1.5px solid currentColor;border-radius:10px;background:#fffdf7;color:inherit;width:100%;box-sizing:border-box}
+.group-quote-form .button{justify-self:start}
+.gq-note{font-size:13px;margin:0;opacity:.8}
+@media(max-width:760px){.group-quote{grid-template-columns:1fr;padding-block:40px}.gq-row{grid-template-columns:1fr}.group-quote-form .button{justify-self:stretch;justify-content:center}}
+</style>

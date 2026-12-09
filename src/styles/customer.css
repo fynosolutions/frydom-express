@@ -78,3 +78,5 @@
 
 /* Keep the full-screen navigation unobstructed, including without scripts. */
 body:has(#mobile-navigation[open]) .mobile-customer-actions { visibility: hidden; }
+/* 2026-12-08 首屏团餐询价入口 */
+#main .hero-group{margin:12px 0 0;text-align:center;font-size:16px;font-weight:700}#main .hero-group a{color:inherit;text-decoration:underline;text-underline-offset:3px}
