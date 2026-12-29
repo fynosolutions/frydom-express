@@ -29,7 +29,7 @@ npm run -s verify; echo "退出码 $?"
 - 价格 `check-prices.mjs`：中英文菜单每个规格，对 Chowbus 现读的店内收银价和线上点单价；首页和活动页的手枪腿、大炸鸡桶价
 - 按钮 `check-links.mjs`：每个链接的文字和去向；外部网址用真浏览器打开看是不是本店
 - 走一遍 `check-walk.mjs`：20 页 × 4 种屏幕的破图和横向溢出；手机、电脑各走一趟并录屏，核对地址、电话、营业时间
-- 原有的 `npm test`（站内链接、菜单、结构）和 `npm run test:browser`（151 条交互测试）
+- 原有的 `npm test`（站内链接、菜单、结构）和 `npm run test:browser`（152 条交互测试）
 
 「提醒」不算错，汇报时带上（例：收银在卖、官网菜单没有的菜）。
 

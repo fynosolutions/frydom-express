@@ -29,7 +29,7 @@ const sj = parse(stat); add(stat,(sj?.failures||[]).map(f=>`原有静态检查 |
 const pj = parse(pw), tests = [], dig = s => { (s.specs||[]).forEach(x=>tests.push(x)); (s.suites||[]).forEach(dig); }; (pj?.suites||[]).forEach(dig);
 // 测试名 + 停在第几行 + 报错第一句:登记过的测试换了个毛病,也会当新问题报
 const strip = s => s.replace(/\u001b\[[0-9;]*m/g,'');
-add(pw,tests.filter(t=>!t.ok).map(t=>{ const e = t.tests[0].results.at(-1)?.error||{}; return `原有交互测试 | ${t.file}「${t.title}」第 ${e.location?.line??'?'} 行:${strip(e.message||'没有报错文字').split('\n')[0].slice(0,120)}`; }).concat((pj?.errors||[]).map(e=>`原有交互测试 | ${strip(e.message).split('\n')[0]}`))); if (tests.length<151) issues.push(`原有交互测试 | 只跑了 ${tests.length} 条,平时 151 条`);
+add(pw,tests.filter(t=>!t.ok).map(t=>{ const e = t.tests[0].results.at(-1)?.error||{}; return `原有交互测试 | ${t.file}「${t.title}」第 ${e.location?.line??'?'} 行:${strip(e.message||'没有报错文字').split('\n')[0].slice(0,120)}`; }).concat((pj?.errors||[]).map(e=>`原有交互测试 | ${strip(e.message).split('\n')[0]}`))); if (tests.length<152) issues.push(`原有交互测试 | 只跑了 ${tests.length} 条,平时 152 条`);
 fs.rmSync(tmp,{recursive:true,force:true});
 
 const all = [...new Set(issues)], K = new Map(known.map(k=>[k.issue,k])), fresh = all.filter(i=>!K.has(i)), old = all.filter(i=>K.has(i)), gone = known.filter(k=>!all.includes(k.issue));

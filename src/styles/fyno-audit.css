@@ -269,3 +269,17 @@
 
 /* Screen-reader / crawler text that must not change the visual design */
 .sr-only,#hero-title>.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;background:none!important}
+
+/* Slow fonts must not move the hero (2026-12-29): stand-in faces with the same width and line height as the real ones,
+   so "FRYDOM" and the English headline keep their size and line count until the real font lands. */
+@font-face{font-family:'Mouse Memoirs Stand-in';src:local('Arial'),local('ArialMT'),local('Roboto'),local('Liberation Sans');size-adjust:50.6%;ascent-override:185.2%;descent-override:41.3%;line-gap-override:0%}
+@font-face{font-family:'Frydom Display Stand-in';src:local('Arial'),local('ArialMT'),local('Roboto'),local('Liberation Sans');size-adjust:56.8%;ascent-override:164.8%;descent-override:36.8%;line-gap-override:0%}
+.page-home.page-home .poster-wordmark{font-family:'Frydom Display Wide','Frydom Display Stand-in','Mouse Memoirs',sans-serif}
+.page-home.page-home.locale-en #main .poster-copy h1#hero-title{font-family:'Mouse Memoirs','Mouse Memoirs Stand-in','FuturaPT',sans-serif}
+
+/* 320-wide phones, Chinese home: the hours line may wrap between its two halves, and the last headline shrinks to fit, instead of widening the page. */
+@media (max-width: 359px) {
+  .locale-zh.page-home .poster-hours { display: inline-block; white-space: normal; word-break: keep-all; text-wrap: balance; }
+  /* 「带着好胃口来。」 is one unbreakable line, 5.7 characters wide. */
+  .locale-zh.page-home.page-home #main .home-visit h2 { font-size: calc((100vw - 36px) / 5.8) !important; }
+}

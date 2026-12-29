@@ -99,9 +99,14 @@ const content=locale(lang);
     const arc = g.h * 0.42;
     const back = 1.35;
     const topMost = Math.min(...g.spots.map(s => s.y));
-    stage.style.marginTop = '';
-    const need = Math.max(0, Math.ceil(arc * back + 4 - topMost));
-    if (need) { stage.style.marginTop = need + 'px'; }
+    /* Letters still in a stand-in font give a wrong height: keep the headroom reserved in CSS, or the headline jumps when the real font lands. */
+    /* Ask each font face for its status: Safari's fonts.check() says yes too early. */
+    const family = getComputedStyle(word!).fontFamily.split(',')[0].replace(/["']/g, '');
+    if (!document.fonts || [...document.fonts].some(f => f.status === 'loaded' && f.family.replace(/["']/g, '') === family)) {
+      stage.style.marginTop = '';
+      const need = Math.max(0, Math.ceil(arc * back + 4 - topMost));
+      if (need) { stage.style.marginTop = need + 'px'; }
+    }
     food.style.width = g.w + 'px';
     food.style.height = g.h + 'px';
     food.style.left = '0px';
