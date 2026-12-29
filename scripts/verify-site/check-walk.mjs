@@ -1,6 +1,6 @@
 // 像客人一样走一遍:①每页 × 4 种屏幕:破图、横向溢出、坏文件 ②手机和电脑各走一趟并截图录屏:首页→弹窗→菜单→点单→团餐询价→地址电话营业时间→中文页
 // 不下单、不发询价、不填手机号。用法: node scripts/verify-site/check-walk.mjs   (CTA_BASE=网址 测线上;EVIDENCE=目录 存截图录屏,不给就只查不存)
-import fs from 'node:fs'; import path from 'node:path'; import {chromium,webkit,devices} from '@playwright/test'; import {site,done} from './serve.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import {chromium,webkit,devices} from '@playwright/test'; import {site,done,truth} from './serve.mjs';
 // 第二份事实:故意不从 src/ 读,那边改错这里会红。店里真改了时间或电话,两边一起改
 const FACT = {phone:'929-805-0718', tel:'tel:+19298050718', address:/781 61st St[\s\S]{0,20}Brooklyn, NY 11220/, hours:{en:'Sun–Thu 11 AM–9 PM · Fri–Sat 11 AM–10 PM', zh:'周日至周四 11:00–21:00 · 周五、周六 11:00–22:00'},
   ld:[[['Sunday','Monday','Tuesday','Wednesday','Thursday'],'11:00','21:00'],[['Friday','Saturday'],'11:00','22:00']]};
@@ -43,8 +43,10 @@ const walk = async ([tag,eng,opt]) => { const c = await ctxOf(eng,{...opt,...(EV
   await step('中文页',async () => { await p.goto(BASE+'/en/stores.html',{waitUntil:'load'}); await p.locator('.language-link').click(); await p.waitForURL(BASE+'/stores.html'); await p.waitForTimeout(700); ok(await p.locator('html').getAttribute('lang')==='zh-Hans',`走查 | ${tag} 点「中文」没换成中文`); await facts('zh','中文门店页','.location-detail'); await facts('zh','中文页脚','.footer-contact'); await p.goto(BASE+'/',{waitUntil:'load'}); await p.locator('#home-intro').waitFor({state:'hidden',timeout:6000}); await p.waitForTimeout(1800); ok((await p.locator('.poster-hours').innerText()).includes(FACT.hours.zh),`走查 | ${tag} 中文首页营业时间不对`); await shot('中文首页'); });
   const v = p.video(); await c.close(); if (EV && v) await v.saveAs(path.join(EV,`${tag}-录屏.webm`)); };
 
-try { await Promise.all([...SCREENS.map(sweep),walk(['手机',wk,devices['iPhone 13']]),walk(['电脑',cr,{viewport:{width:1440,height:900},userAgent:UA}])]); }
+// ── ③ 营业时间和 Google 商家页对,一周七天逐天比 ──
+const seen = [], week = async () => { const wk = '11 AM–9 PM', we = '11 AM–10 PM', t = await truth({google:[{name:'Frydom',q:'Frydom Express 781 61st St Brooklyn',ll:'40.6362,-74.0110',addr:'781 61st',hours:[wk,wk,wk,wk,we,we,wk]}]}); fail.push(...t.fail); seen.push(...t.ok,...t.note); warn.push(...t.unread.map(x=>'没核实:'+x)); };
+try { await Promise.all([week(),...SCREENS.map(sweep),walk(['手机',wk,devices['iPhone 13']]),walk(['电脑',cr,{viewport:{width:1440,height:900},userAgent:UA}])]); }
 catch(e) { fail.push('走查 | 脚本中断:'+e.message.split('\n')[0]); } finally { await cr.close(); await wk.close(); stop(); if (EV) fs.rmSync(path.join(EV,'_v'),{recursive:true,force:true}); }
 ok(visited===routes.length*4,`页面 | 只看了 ${visited} 次,应该是 ${routes.length*4} 次`);
-console.log(`  看了 ${routes.length} 页 × 4 种屏幕、图 ${imgs} 张次;手机和电脑各走一趟`); for (const w of warn) console.log(`  提醒:${w}`);
+console.log(`  看了 ${routes.length} 页 × 4 种屏幕、图 ${imgs} 张次;手机和电脑各走一趟`); for (const x of seen) console.log(`  ${x}`); for (const w of warn) console.log(`  提醒:${w}`);
 done('WALK',fail);
