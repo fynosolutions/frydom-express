@@ -13,6 +13,16 @@ for(const width of [390,1440])test(`hero title keeps two lines through font load
  for(const line of await title.locator('.hero-title-line').all())expect(await line.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
 });
 
+test('late fonts do not push the English headline up or down',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'reduce'});
+ await page.route('**/*.woff2',async route=>{await new Promise(resolve=>setTimeout(resolve,2200));await route.continue();});
+ await page.goto('/en/',{waitUntil:'domcontentloaded'});
+ const food=page.locator('.hero-food'),title=page.locator('#hero-title');await expect(food).toHaveAttribute('data-hop','placed');
+ const before=await title.boundingBox();expect(await page.evaluate(()=>document.fonts.status)).toBe('loading');
+ await page.waitForFunction(()=>[...document.fonts].some(f=>f.family.includes('Mouse Memoirs')&&!f.family.includes('Stand-in')&&f.status==='loaded'));await page.waitForTimeout(400);
+ const after=await title.boundingBox();expect(Math.abs(before.y-after.y)).toBeLessThan(4);expect(Math.abs(before.height-after.height)).toBeLessThan(1);
+});
+
 test('slow font downloads do not delay the hero after the intro fade',async({page})=>{
  await page.route('**/*.woff2',async route=>{await new Promise(resolve=>setTimeout(resolve,2200));await route.continue();});
  await page.goto('/en/',{waitUntil:'domcontentloaded'});
@@ -27,7 +37,7 @@ test('hero lettering waits until the introduction has cleared',async({page})=>{
  const intro=page.locator('#home-intro'),brand=page.locator('.poster-wordmark');
  if(await intro.isVisible())expect(await brand.getAttribute('data-motion')).not.toBe('revealed');
  await expect(intro).toBeHidden();await expect(brand).toHaveAttribute('data-motion','entering');
- for(const selector of ['.poster-wordmark','.sticker-crispy','.sticker-juicy','.poster-caption']){
+ for(const selector of ['.poster-wordmark','.sticker-crispy','.sticker-juicy']){
   await expect(page.locator(selector)).toHaveAttribute('data-text-effect','pop');
  }
  await expect(brand).toHaveAttribute('data-motion','revealed');
@@ -118,7 +128,7 @@ test('missing motion APIs preserve text and application initialization',async({p
  expect(await page.locator('h1').evaluate(e=>getComputedStyle(e).opacity)).toBe('1');expect(errors).toEqual([]);
 });
 
-for(const width of [390,1440])test(`burger enlarges only after the wordmark finishes ${width}`,async({page})=>{
+for(const width of [390,1440])test(`mascot enlarges only after the wordmark finishes ${width}`,async({page})=>{
  await page.setViewportSize({width,height:1000});
  await page.goto('/en/',{waitUntil:'domcontentloaded'});
  const brand=page.locator('.poster-wordmark'),food=page.locator('.hero-food');
@@ -141,21 +151,22 @@ for(const width of [390,1440])test(`burger enlarges only after the wordmark fini
   return {start,later,startOpacity,middleOpacity,lateOpacity,duration,startTime,filter:getComputedStyle(e).filter};
  });
  expect(effect.start).toBeCloseTo(.12,2);expect(effect.later).toBeGreaterThan(effect.start);
- expect(effect.duration).toBe(1000);expect(effect.filter).toContain('rgb(17, 17, 17)');
+ expect(effect.duration).toBe(1000);expect(effect.filter).toBe('drop-shadow(rgba(89, 50, 25, 0.22) 0px 6px 6px)');
  expect(effect.startTime).toBeCloseTo(wordmarkEnd,3);
- expect(effect.filter).toContain('0.6px');
  expect(effect.startOpacity).toBe(0);
  expect(effect.middleOpacity).toBeGreaterThan(0);expect(effect.middleOpacity).toBeLessThan(1);
  expect(effect.later).toBeLessThan(1);
  expect((effect.later-effect.start)/(1-effect.start)).toBeCloseTo(effect.middleOpacity,3);
  expect(effect.lateOpacity).toBeGreaterThan(effect.middleOpacity);expect(effect.lateOpacity).toBeLessThan(1);
  await expect(food).toHaveAttribute('data-hero-food-motion','revealed');
- expect(await food.evaluate(e=>getComputedStyle(e).scale)).toBe('none');
+ // Once grown in, the mascot keeps hopping along the letters.
+ await expect(food).toHaveAttribute('data-hop','on');
+ expect(await food.evaluate(e=>e.getAnimations().map(a=>a.effect.getTiming().iterations))).toEqual([Infinity]);
  expect(await food.evaluate(e=>getComputedStyle(e).opacity)).toBe('1');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
-test('burger motion settles when reduced motion is enabled or the viewport changes',async({page})=>{
+test('mascot stops for reduced motion and keeps hopping after the viewport changes',async({page})=>{
  await page.goto('/en/',{waitUntil:'domcontentloaded'});
  const food=page.locator('.hero-food');await expect(food).toHaveAttribute('data-hero-food-motion','entering');
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -167,7 +178,8 @@ test('burger motion settles when reduced motion is enabled or the viewport chang
  await expect(food).toHaveAttribute('data-hero-food-motion','entering');
  await page.setViewportSize({width:390,height:844});
  await expect(food).toHaveAttribute('data-hero-food-motion','revealed');
- expect(await food.evaluate(e=>e.getAnimations().length)).toBe(0);
- expect(await food.evaluate(e=>getComputedStyle(e).scale)).toBe('none');
+ await expect(food).toHaveAttribute('data-hop','on');
+ await expect.poll(()=>food.evaluate(e=>e.getAnimations().map(a=>a.effect.getTiming().iterations))).toEqual([Infinity]);
+ expect((await food.boundingBox()).width).toBeLessThan(100);
  expect(await food.evaluate(e=>getComputedStyle(e).opacity)).toBe('1');
 });

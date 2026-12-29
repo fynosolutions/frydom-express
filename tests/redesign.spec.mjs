@@ -25,13 +25,13 @@ test('reference palette, three-column offers and preserved detail navigation',as
 });
 
 test('online ordering is accessible with keyboard and Escape',async({page})=>{
- await page.goto('/en/menu.html');await expect(page.locator('.desktop-nav > a')).toHaveCount(4);
+ await page.goto('/en/menu.html');await expect(page.locator('.desktop-nav > a')).toHaveCount(3);
  const summary=page.locator('.desktop-nav .order-picker summary');await summary.focus();await page.keyboard.press('Enter');
  await expect(page.locator('.desktop-nav .order-picker a').first()).toBeVisible();await page.keyboard.press('Escape');
  await expect(summary).toBeFocused();await expect(page.locator('.desktop-nav .order-picker')).not.toHaveAttribute('open','');
  await summary.click();await expect(summary).toContainText('Order online');
- await expect(page.locator('.desktop-nav .order-picker a').nth(0)).toHaveAttribute('href',/ubereats\.com\/store\/frydom-express/);
- await expect(page.locator('.desktop-nav .order-picker a').nth(1)).toHaveAttribute('href',/grubhub\.com\/restaurant\/frydom-express/);
+ await expect(page.locator('.desktop-nav .order-picker a').nth(0)).toHaveAttribute('href','https://pos.chowbus.com/online-ordering/store/Frydom-Express-Brooklyn/23427');
+ await expect(page.locator('.desktop-nav .order-picker a').nth(1)).toHaveAttribute('href',/ubereats\.com\/store\/frydom-express/);
  for(const link of await page.locator('.desktop-nav .order-picker a').all())await expect(link).toHaveAttribute('target','_blank');
 });
 
