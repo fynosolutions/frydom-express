@@ -52,6 +52,8 @@ npm run test:browser # Playwright：多种屏宽、交互、表单
 
 ## 交付前检查
 
+先跑 `npm run -s verify`（步骤和退出码见 `.claude/skills/verify/SKILL.md`），再过下面几条。
+
 1. `npm run build` 和 `npm test` 通过；动了表单、导航、布局再跑 `npm run test:browser`。
 2. 手机尺寸看一遍每个改过的页：iPhone 390 宽、安卓 360 宽。没有横向滚动，图不破，按钮字不变蓝。这是模拟，汇报里写明，请人用真手机再看一眼。
 3. 标题不许一个字或一个词单独占一行。
