@@ -26,14 +26,14 @@ for (const {lang,kind,path:u} of data.routes) { const q = load(fs.readFileSync('
   const f = q('#group-quote-form'); if (kind==='staff-offer' && (!f.attr('data-email') || !f.attr('action')?.startsWith('mailto:'+f.attr('data-email')+'?'))) fail.push(`按钮 | ${u} 团餐询价表没有收件邮箱`); }
 for (const [m,us] of bad) fail.push(`按钮 | ${us[0]}${us.length>1?` 等 ${us.length} 处`:''} ${m}`);
 if (n<700 || ruled<600) fail.push(`按钮 | 只读到 ${n} 个链接、对了 ${ruled} 个去向,少于平时,这次不算查过`);
-// 外部网址真的打开。Uber Eats 每次都挡机器人,直接交给 truth 去看(连营业时间里停没停单一起看);别的临时被挡也换它再看一次。两条路都不通才记「没核实」
-const b = await chromium.launch(), UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'; let good = 0; const again = [], seen = [], told = async pages => { if (!pages.length) return; const t = await truth({pages}); good += t.ok.length; seen.push(...t.ok); fail.push(...t.fail); warn.push(...t.unread.map(x=>'没核实:'+x)); }, uber = told(ext.has(UBER)?[['Uber Eats',UBER,'frydom','781 61st']]:[]);
+// 外部网址真的打开。Uber Eats 和 Chowbus 直接交给 truth 去看(连营业时间里停没停单一起看)。两条路都不通才记「没核实」
+const b = await chromium.launch(), UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'; let good = 0; const seen = [], told = async pages => { if (!pages.length) return; const t = await truth({pages}); good += t.ok.length; seen.push(...t.ok); fail.push(...t.fail); warn.push(...t.unread.map(x=>'没核实:'+x)); }, orders = told([['Uber Eats',UBER,'frydom','781 61st'],['Chowbus 点单页',CHOWBUS,'frydom','781 61st']].filter(x=>ext.has(x[1])));
 const isIt = u => u===MAP ? /781 61st St/i : /frydom/i, name = u => new URL(u).hostname.replace('www.','');
-await Promise.all([...ext].filter(([u])=>u!==UBER).map(async ([u,at]) => { const c = await b.newContext({userAgent:UA,locale:'en-US'}), p = await c.newPage();
+await Promise.all([...ext].filter(([u])=>u!==UBER&&u!==CHOWBUS).map(async ([u,at]) => { const c = await b.newContext({userAgent:UA,locale:'en-US'}), p = await c.newPage();
   try { const r = await p.goto(u,{waitUntil:'domcontentloaded',timeout:25000}), look = () => p.evaluate(()=>document.title+' '+document.body.innerText.slice(0,3000)+' '+[...document.querySelectorAll('meta[content]')].map(m=>m.content).join(' ')).catch(()=>'');
     let t = ''; for (let i=0;i<20;i++) { t = await look(); if (isIt(u).test(t) || /isn't available|security check|not found/i.test(t)) break; await p.waitForTimeout(500); }
     if (/isn't available|not found/i.test(t.slice(0,300)) || r.status()===404 || r.status()>=500) fail.push(`外链 | ${at} 打开是坏的(${r.status()}):${u}`);
-    else if (isIt(u).test(t)) good++; else if ([401,403,429].includes(r.status()) || /security check|captcha|log in/i.test(t)) { if (u===CHOWBUS) again.push(['Chowbus 点单页',u,'frydom','781 61st']); else warn.push(`没核实:${name(u)} 要登录或挡机器人`); } else fail.push(`外链 | ${at} 打开不是本店(${r.status()}「${t.slice(0,60)}」):${u}`);
+    else if (isIt(u).test(t)) good++; else if ([401,403,429].includes(r.status()) || /security check|captcha|log in/i.test(t)) warn.push(`没核实:${name(u)} 要登录或挡机器人`); else fail.push(`外链 | ${at} 打开不是本店(${r.status()}「${t.slice(0,60)}」):${u}`);
   } catch(e) { fail.push(`外链 | ${at} 打不开(${e.message.split('\n')[0].slice(0,80)}):${u}`); } await c.close(); }));
-await b.close(); await uber; await told(again); for (const x of seen) console.log(`  ${x}`); console.log(`  链接 ${n} 个,文字和去向对了 ${ruled} 个;外部网址 ${ext.size} 个,打开核实 ${good} 个`); for (const w of new Set(warn)) console.log(`  提醒:${w}`);
+await b.close(); await orders; for (const x of seen) console.log(`  ${x}`); console.log(`  链接 ${n} 个,文字和去向对了 ${ruled} 个;外部网址 ${ext.size} 个,打开核实 ${good} 个`); for (const w of new Set(warn)) console.log(`  提醒:${w}`);
 done('LINKS',fail);

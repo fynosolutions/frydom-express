@@ -59,7 +59,7 @@ npm run -s verify; echo "退出码 $?"
 ## 查不到的（汇报时照实说）
 
 - 这是模拟的手机，不是真 iPhone
-- 打烊时跑，Uber Eats 只能认出是本店；停没停单要在 11:30–20:00 再单跑一次 `node scripts/verify-site/check-links.mjs`（由主仓 `tools/site_truth.py` 去看）
+- 打烊时跑，Uber Eats 和 Chowbus 只能认出是本店；停没停单要在 11:30–20:00 再单跑一次 `node scripts/verify-site/check-links.mjs`（由主仓 `tools/site_truth.py` 去看）
 - 加盟表单交给总部的 HubSpot，信到总部谁手里我们看不到；团餐询价是打开客人自己的邮件程序
 - 海报图和 PDF 菜单里印的价没查；活动内容（九折、满额赠品、盲盒）没有正本可对
 - 店里改营业时间，网站数据和 `check-walk.mjs`（`FACT` 和 Google 那段）要一起改。Chowbus 上的线上点单时间本来就早半小时收
